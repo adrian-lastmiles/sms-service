@@ -1,0 +1,46 @@
+{
+  "name": "sms-service",
+  "version": "1.0.0",
+  "description": "A microservice for sending SMS messages",
+  "main": "src/index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "keywords": [
+    "sms",
+    "microservice",
+    "node",
+    "express",
+    "docker",
+    "dokku"
+  ],
+  "author": "",
+  "license": "MIT",
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "dependencies": {
+    "dotenv": "^16.5.0",
+    "express": "^5.1.0",
+    "mysql2": "^3.14.1",
+    "sequelize": "^6.37.7",
+    "umzug": "^3.8.2",
+    "winston": "^3.17.0"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "nodemon": "^3.1.10",
+    "prettier": "^3.2.5",
+    "supertest": "^7.1.1"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "nodemon src/index.js",
+    "test": "jest --detectOpenHandles",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "migrate": "node scripts/run-migrations.js"
+  }
+}

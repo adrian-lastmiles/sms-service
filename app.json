@@ -1,0 +1,43 @@
+{
+  "name": "sms-service",
+  "description": "A microservice for sending SMS messages",
+  "keywords": ["nodejs", "express", "sms", "microservice"],
+  "repository": "",
+  "success_url": "/health",
+  "env": {
+    "NODE_ENV": {
+      "description": "Environment (development, production)",
+      "value": "production"
+    },
+    "PORT": {
+      "description": "The port the app will listen on",
+      "value": "3000"
+    },
+    "DB_HOST": {
+      "description": "MySQL database host",
+      "required": true
+    },
+    "DB_USER": {
+      "description": "MySQL database user",
+      "required": true
+    },
+    "DB_PASSWORD": {
+      "description": "MySQL database password",
+      "required": true
+    },
+    "DB_NAME": {
+      "description": "MySQL database name",
+      "required": true
+    },
+    "LOG_LEVEL": {
+      "description": "Logging level (debug, info, warn, error)",
+      "value": "info"
+    }
+  },
+  "formation": {
+    "web": {
+      "quantity": 1
+    }
+  },
+  "addons": []
+}

@@ -151,9 +151,39 @@ class ProviderManager {
       isDefault: name === this.defaultProvider,
     }))
   }
+
+  /**
+   * Register providers that have complete environment configuration.
+   * Currently registers Faraz SMS when FARAZSMS_API_KEY and a line number are set.
+   */
+  initializeConfiguredProviders() {
+    const providersConfig = require('../config/providers')
+    const farazsms = providersConfig.farazsms || {}
+
+    if (farazsms.apiKey && farazsms.lineNumber) {
+      const FarazSMSProvider = require('../providers/farazsms.provider')
+      const isDefault = providersConfig.defaultProvider === 'farazsms'
+      this.registerProvider(
+        'farazsms',
+        new FarazSMSProvider({
+          apiKey: farazsms.apiKey,
+          lineNumber: farazsms.lineNumber,
+          patternCode: farazsms.patternCode,
+          baseUrl: farazsms.baseUrl,
+          numberFormat: farazsms.numberFormat,
+        }),
+        isDefault
+      )
+    } else {
+      logger.info('Skipping Faraz SMS provider due to missing configuration')
+    }
+
+    return this
+  }
 }
 
 // Create a singleton instance
 const providerManager = new ProviderManager()
 
 module.exports = providerManager
+module.exports.ProviderManager = ProviderManager

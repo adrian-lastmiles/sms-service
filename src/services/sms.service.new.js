@@ -51,6 +51,18 @@ class SMSService {
             sender: process.env.PAYAMRESAN_SENDER,
           },
         },
+        {
+          name: 'farazsms',
+          provider: require('../providers/farazsms.provider'),
+          config: {
+            apiKey: process.env.FARAZSMS_API_KEY,
+            lineNumber: process.env.FARAZSMS_LINE_NUMBER || process.env.FARAZSMS_SENDER,
+            patternCode: process.env.FARAZSMS_PATTERN_CODE,
+            baseUrl: process.env.FARAZSMS_BASE_URL || 'https://api.farazsms.com',
+            numberFormat: process.env.FARAZSMS_NUMBER_FORMAT || 'english',
+          },
+          isDefault: process.env.DEFAULT_SMS_PROVIDER === 'farazsms',
+        },
       ]
 
       // Register providers

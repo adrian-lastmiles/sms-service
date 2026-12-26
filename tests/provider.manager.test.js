@@ -1,4 +1,9 @@
-const ProviderManager = require('../src/services/provider.manager')
+const providerManagerModule = require('../src/services/provider.manager')
+const ProviderManager = providerManagerModule.ProviderManager
+const FarazSMSProvider = require('../src/providers/farazsms.provider')
+
+jest.mock('axios')
+const axios = require('axios')
 
 // Mock provider classes
 class MockProvider {
@@ -152,6 +157,83 @@ describe('ProviderManager', () => {
         name: 'provider2',
         isDefault: false,
       })
+    })
+  })
+
+  describe('Faraz SMS registration', () => {
+    const originalEnv = process.env
+
+    beforeEach(() => {
+      process.env = { ...originalEnv }
+      jest.clearAllMocks()
+    })
+
+    afterEach(() => {
+      process.env = originalEnv
+    })
+
+    it('should register the Faraz SMS provider and send through the manager', async () => {
+      const farazsms = new FarazSMSProvider({
+        apiKey: 'test-api-key',
+        lineNumber: '3000505',
+      })
+
+      manager.registerProvider('farazsms', farazsms, true)
+
+      axios.post.mockResolvedValue({
+        data: {
+          status: 'success',
+          data: { id: 42, type: 'simple', status: 'in-queue' },
+        },
+      })
+
+      const result = await manager.sendSMS('09120000000', 'Hello Faraz SMS', {}, 'farazsms')
+
+      expect(manager.listProviders().some((p) => p.name === 'farazsms' && p.isDefault)).toBe(true)
+      expect(axios.post).toHaveBeenCalledWith(
+        'https://api.farazsms.com/ws/v1/sms/simple',
+        expect.objectContaining({
+          text: 'Hello Faraz SMS',
+          recipients: ['09120000000'],
+          line_number: '3000505',
+        }),
+        expect.objectContaining({
+          headers: expect.objectContaining({
+            'Api-Key': 'test-api-key',
+          }),
+        })
+      )
+      expect(result.success).toBe(true)
+      expect(result.provider).toBe('farazsms')
+      expect(result.messageId).toBe('42')
+    })
+
+    it('should initialize Faraz SMS from environment configuration', () => {
+      process.env.FARAZSMS_API_KEY = 'env-api-key'
+      process.env.FARAZSMS_LINE_NUMBER = '3000505'
+      process.env.DEFAULT_SMS_PROVIDER = 'farazsms'
+
+      jest.resetModules()
+      const freshConfig = require('../src/config/providers')
+      expect(freshConfig.farazsms.apiKey).toBe('env-api-key')
+
+      const freshManager = new ProviderManager()
+      freshManager.initializeConfiguredProviders()
+
+      const providers = freshManager.listProviders()
+      expect(providers).toEqual([{ name: 'farazsms', isDefault: true }])
+    })
+
+    it('should skip Faraz SMS registration when configuration is missing', () => {
+      delete process.env.FARAZSMS_API_KEY
+      delete process.env.FARAZSMS_LINE_NUMBER
+      delete process.env.FARAZSMS_SENDER
+
+      jest.resetModules()
+      const freshManager = new ProviderManager()
+      freshManager.initializeConfiguredProviders()
+
+      expect(freshManager.listProviders()).toEqual([])
     })
   })
 })

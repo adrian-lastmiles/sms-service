@@ -15,11 +15,15 @@ class SMSService {
   initializeProviders() {
     try {
       // Register the mock provider by default (for testing)
+      if (typeof providerManager.initializeConfiguredProviders === 'function') {
+        providerManager.initializeConfiguredProviders()
+      }
+
+      const registeredProviders =
+        typeof providerManager.listProviders === 'function' ? providerManager.listProviders() : []
+
       logger.info(
-        `Initialized SMS providers: ${providerManager
-          .listProviders()
-          .map((p) => p.name)
-          .join(', ')}`
+        `Initialized SMS providers: ${(registeredProviders || []).map((p) => p.name).join(', ')}`
       )
     } catch (error) {
       logger.error(`Failed to initialize SMS providers: ${error.message}`)

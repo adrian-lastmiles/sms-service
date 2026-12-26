@@ -4,7 +4,7 @@ A microservice for sending SMS messages using multiple providers with failover s
 
 ## Features
 
-- **Multiple Provider Support**: Easily integrate with multiple SMS providers (Twilio, Kavenegar, Payam-Resan, etc.)
+- **Multiple Provider Support**: Easily integrate with multiple SMS providers (Twilio, Kavenegar, Payam-Resan, Faraz SMS, etc.)
 - **Automatic Failover**: Automatically retries with the next available provider if one fails
 - **API Key Authentication**: Secure access control with API key authentication
 - **Simple API**: Easy-to-use RESTful API for sending SMS and OTP messages
@@ -220,7 +220,37 @@ KAVENEGAR_SENDER=your_sender
 PAYAMRESAN_API_KEY=your_api_key
 PAYAMRESAN_SENDER=your_sender
 PAYAMRESAN_BASE_URL=https://rest.payamresan.com/rest
+
+# Faraz SMS
+FARAZSMS_API_KEY=your_api_key
+FARAZSMS_LINE_NUMBER=your_line_number
+FARAZSMS_PATTERN_CODE=your_pattern_code
+FARAZSMS_BASE_URL=https://api.farazsms.com
 ```
+
+## Faraz SMS Integration
+
+The Faraz SMS provider (`https://farazsms.com`) sends messages through the official REST API at `https://api.farazsms.com`. Documentation is available at `https://docs.farazsms.com`.
+
+- Simple SMS via `POST /ws/v1/sms/simple`
+- Pattern / OTP SMS via `POST /ws/v1/sms/pattern`
+- Account balance via `GET /ws/v1/account/balance`
+- Authentication with the case-sensitive `Api-Key` header
+
+### Configuration
+
+1. Sign up for a Faraz SMS account at `https://farazsms.com` and get your API key and line number
+2. Add the following to your `.env` file:
+
+   ```
+   FARAZSMS_API_KEY=your_api_key_here
+   FARAZSMS_LINE_NUMBER=your_line_number
+   FARAZSMS_PATTERN_CODE=your_pattern_code
+   FARAZSMS_BASE_URL=https://api.farazsms.com
+   ```
+
+3. Optionally set `DEFAULT_SMS_PROVIDER=farazsms`
+4. The provider is registered automatically when the service starts and both the API key and line number are present
 
 ## Payam-Resan Integration
 
